@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import { getCurrentUserProfile, requireUser } from "@/lib/auth";
 import { getPriceIdForTier } from "@/lib/stripe/prices";
-import { getSiteUrl, stripe } from "@/lib/stripe/server";
+import { getSiteUrl, getStripe } from "@/lib/stripe/server";
 import { createClient } from "@/lib/supabase/server";
 import type { SubscriptionTier } from "@/lib/types";
 
@@ -13,6 +13,7 @@ export async function createCheckoutSession(tier: Exclude<SubscriptionTier, "fre
   const profile = await getCurrentUserProfile();
   const supabase = await createClient();
   const siteUrl = getSiteUrl();
+  const stripe = getStripe();
 
   let customerId = profile?.stripe_customer_id ?? null;
 

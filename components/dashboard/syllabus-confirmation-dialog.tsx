@@ -60,9 +60,15 @@ export function SyllabusConfirmationDialog({
   }
 
   function save() {
+    if (!syllabus) {
+      return;
+    }
+
+    const confirmedSyllabus = syllabus;
+
     startTransition(async () => {
       const result = await saveParsedSyllabus({
-        syllabus,
+        syllabus: confirmedSyllabus,
         term_id: selectedTermId === "new" ? undefined : selectedTermId,
         term_name: selectedTermId === "new" ? termName : undefined,
         start_date: selectedTermId === "new" ? startDate : undefined,

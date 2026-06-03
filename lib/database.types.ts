@@ -44,6 +44,7 @@ export type Database = {
           total_credits_earned?: number;
           updated_at?: string;
         };
+        Relationships: [];
       };
       terms: {
         Row: {
@@ -70,6 +71,7 @@ export type Database = {
           end_date?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       courses: {
         Row: {
@@ -102,6 +104,7 @@ export type Database = {
           grading_scale_json?: Json;
           updated_at?: string;
         };
+        Relationships: [];
       };
       grading_categories: {
         Row: {
@@ -125,6 +128,7 @@ export type Database = {
           weight_percentage?: number;
           updated_at?: string;
         };
+        Relationships: [];
       };
       assignments: {
         Row: {
@@ -163,6 +167,7 @@ export type Database = {
           points_earned?: number | null;
           updated_at?: string;
         };
+        Relationships: [];
       };
     };
     Views: Record<string, never>;
