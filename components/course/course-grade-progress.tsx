@@ -1,14 +1,14 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import type { Assignment, GradingCategory } from "@/lib/types";
 import { calculateGradeRange } from "@/lib/gpa-calc";
+import type { DemoAssignment, DemoGradingCategory } from "@/lib/demo-store";
 
 export function CourseGradeProgress({
   categories,
   assignments
 }: {
-  categories: GradingCategory[];
-  assignments: Assignment[];
+  categories: DemoGradingCategory[];
+  assignments: DemoAssignment[];
 }) {
   const range = calculateGradeRange(
     categories.map((category) => ({
@@ -27,18 +27,24 @@ export function CourseGradeProgress({
 
   return (
     <Card>
-      <CardContent className="grid gap-6 p-6 md:grid-cols-2">
+      <CardContent className="grid gap-8 p-6 md:grid-cols-2">
         <div>
-          <p className="text-sm text-muted-foreground">Current guaranteed grade</p>
-          <p className="mt-2 text-4xl font-semibold tracking-tight">
-            {range.currentGuaranteedPercentage}%
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+            Current guaranteed
+          </p>
+          <p className="mt-3 text-5xl font-semibold tracking-[-0.03em]">
+            {range.currentGuaranteedPercentage}
+            <span className="text-2xl text-muted-foreground">%</span>
           </p>
           <Progress className="mt-4" value={range.currentGuaranteedPercentage} />
         </div>
         <div>
-          <p className="text-sm text-muted-foreground">Maximum possible grade</p>
-          <p className="mt-2 text-4xl font-semibold tracking-tight">
-            {range.maximumPossiblePercentage}%
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+            Maximum possible
+          </p>
+          <p className="mt-3 text-5xl font-semibold tracking-[-0.03em]">
+            {range.maximumPossiblePercentage}
+            <span className="text-2xl text-muted-foreground">%</span>
           </p>
           <Progress className="mt-4" value={range.maximumPossiblePercentage} />
         </div>

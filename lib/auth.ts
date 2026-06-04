@@ -42,7 +42,7 @@ export async function getCurrentUserProfile(): Promise<UserProfile | null> {
   return MOCK_PROFILE;
 }
 
-export async function requireSubscription(minimumTier: Exclude<"free", "pro" | "premium">) {
+export async function requireSubscription(minimumTier: "pro" | "premium") {
   const profile = await getCurrentUserProfile();
 
   if (!profile) {

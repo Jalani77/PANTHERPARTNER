@@ -1,47 +1,69 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 
 import { AssignmentGradeTable } from "@/components/course/assignment-grade-table";
 import { GradingBreakdown } from "@/components/course/grading-breakdown";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
-import { requireUser } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { findCourse, type DemoCourse } from "@/lib/demo-store";
 
-export default async function CourseDetailPage({
-  params
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
-  const user = await requireUser();
-  const supabase = await createClient();
+export default function CourseDetailPage() {
+  const params = useParams<{ id: string }>();
+  const id = params?.id ?? "";
+  const [course, setCourse] = useState<DemoCourse | null>(null);
+  const [mounted, setMounted] = useState(false);
 
-  const [{ data: course }, { data: categories }, { data: assignments }] = await Promise.all([
-    supabase.from("courses").select("*").eq("id", id).eq("user_id", user.id).single(),
-    supabase
-      .from("grading_categories")
-      .select("*")
-      .eq("course_id", id)
-      .order("weight_percentage", { ascending: false }),
-    supabase
-      .from("assignments")
-      .select("*")
-      .eq("course_id", id)
-      .eq("user_id", user.id)
-      .order("due_date", { ascending: true })
-  ]);
+  useEffect(() => {
+    setMounted(true);
+    setCourse(findCourse(id) ?? null);
+
+    function handleUpdate() {
+      setCourse(findCourse(id) ?? null);
+    }
+
+    window.addEventListener("pantherpartner:courses-updated", handleUpdate);
+    return () => {
+      window.removeEventListener("pantherpartner:courses-updated", handleUpdate);
+    };
+  }, [id]);
+
+  if (!mounted) {
+    return null;
+  }
 
   if (!course) {
-    notFound();
+    return (
+      <div className="rounded-3xl border border-dashed p-12 text-center">
+        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+          Not found
+        </p>
+        <h2 className="mt-2 text-2xl font-semibold tracking-tight">
+          We couldn&apos;t find that course
+        </h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          It may have been deleted, or your browser storage was cleared.
+        </p>
+        <Button asChild className="mt-6">
+          <Link href="/dashboard">Back to dashboard</Link>
+        </Button>
+      </div>
+    );
   }
 
   return (
     <>
       <PageHeader
         eyebrow={course.course_code}
-        title={course.course_name}
-        description={`${course.credit_hours} credits · Update earned points inline to refresh your projected standing.`}
+        title={
+          <>
+            {course.course_name}
+            <span className="ml-1 italic font-serif text-muted-foreground">.</span>
+          </>
+        }
+        description={`${course.credit_hours} credits · Edit earned points inline to refresh your projected standing.`}
         actions={
           <Button asChild variant="outline">
             <Link href="/dashboard">Back to dashboard</Link>
@@ -50,8 +72,12 @@ export default async function CourseDetailPage({
       />
 
       <div className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
-        <GradingBreakdown categories={categories ?? []} />
-        <AssignmentGradeTable categories={categories ?? []} assignments={assignments ?? []} />
+        <GradingBreakdown categories={course.grading_categories} />
+        <AssignmentGradeTable
+          courseId={course.id}
+          categories={course.grading_categories}
+          assignments={course.assignments}
+        />
       </div>
     </>
   );

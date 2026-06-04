@@ -1,10 +1,6 @@
 "use client";
 
-import { useTransition } from "react";
-
-import { updateGpaBaseline } from "@/app/actions/simulator";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -19,23 +15,18 @@ export function GpaInputPanel({
   onPriorGpaChange: (value: number) => void;
   onPriorCreditsChange: (value: number) => void;
 }) {
-  const [isPending, startTransition] = useTransition();
-
-  function saveBaseline() {
-    startTransition(() => {
-      void updateGpaBaseline({
-        current_cumulative_gpa: priorGpa,
-        total_credits_earned: priorCredits
-      });
-    });
-  }
-
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Historical baseline</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="p-6">
+        <div className="mb-5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+            History
+          </p>
+          <h3 className="mt-1 text-xl font-semibold tracking-tight">Baseline GPA</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            From prior semesters — used to weight the projection.
+          </p>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="prior-gpa">Starting GPA</Label>
@@ -56,9 +47,6 @@ export function GpaInputPanel({
             />
           </div>
         </div>
-        <Button type="button" variant="outline" onClick={saveBaseline} disabled={isPending}>
-          {isPending ? "Saving..." : "Save baseline"}
-        </Button>
       </CardContent>
     </Card>
   );

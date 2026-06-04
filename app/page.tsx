@@ -1,232 +1,407 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, BarChart3, Zap, CheckCircle, Clock, Target } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  CalendarClock,
+  ChartLine,
+  CheckCircle2,
+  Circle,
+  FileText,
+  Sparkles
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 
 const features = [
   {
-    icon: BookOpen,
-    title: "Parse Syllabi Instantly",
-    description: "Upload PDFs and get structured grading categories, assignments, and deadlines automatically extracted."
+    fig: "Fig 01",
+    eyebrow: "Parsing",
+    icon: FileText,
+    title: (
+      <>
+        Drop a PDF,{" "}
+        <span className="italic font-serif">get a semester.</span>
+      </>
+    ),
+    description:
+      "Upload course syllabi and PantherPartner extracts grading categories, deadlines, and credit hours automatically. Review the structure before it lands on your dashboard."
   },
   {
-    icon: Clock,
-    title: "Never Miss a Deadline",
-    description: "One unified timeline of everything due across all your courses this semester."
+    fig: "Fig 02",
+    eyebrow: "Deadlines",
+    icon: CalendarClock,
+    title: (
+      <>
+        Never miss a date —{" "}
+        <span className="italic font-serif">across every course.</span>
+      </>
+    ),
+    description:
+      "One timeline of everything due. Color-coded urgency, one-click toggle to mark items submitted, and zero spreadsheet drift."
   },
   {
-    icon: BarChart3,
-    title: "Visualize Your GPA Path",
-    description: "Simulate assignment outcomes and see exactly how your grades and cumulative GPA shift in real time."
+    fig: "Fig 03",
+    eyebrow: "Simulation",
+    icon: ChartLine,
+    title: (
+      <>
+        See the recovery path{" "}
+        <span className="italic font-serif">before grades post.</span>
+      </>
+    ),
+    description:
+      "Plug in what-if scores and watch your projected cumulative GPA update live. Find the exact assignments that move the needle."
   }
 ];
 
 const workflow = [
   {
     step: "01",
-    title: "Upload Syllabi",
-    description: "Drop course PDFs to automatically extract deadlines and grading breakdowns."
+    title: "Upload the syllabus",
+    description: "Drop course PDFs to extract deadlines, weights, and assignments."
   },
   {
     step: "02",
-    title: "Track Progress",
-    description: "Watch grades update and see your current standing across all active courses."
+    title: "Confirm the structure",
+    description: "Review the parsed course and tweak before saving to your dashboard."
   },
   {
     step: "03",
-    title: "Simulate & Plan",
-    description: "Model different scenarios to find the path back to your GPA target."
+    title: "Track and simulate",
+    description: "Update grades inline; the GPA simulator updates the moment you do."
   }
 ];
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-background">
+    <main className="relative min-h-screen overflow-hidden bg-background bg-grain text-foreground">
       {/* Navigation */}
-      <nav className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <Link href="/" className="text-lg font-bold tracking-tight">
+      <nav className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+          <Link href="/" className="flex items-center gap-2.5 text-base font-semibold tracking-tight">
+            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-foreground text-background">
+              <BookOpen className="h-4 w-4" />
+            </span>
             PantherPartner
           </Link>
+          <div className="hidden items-center gap-1 md:flex">
+            <Link
+              href="#features"
+              className="rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              Product
+            </Link>
+            <Link
+              href="#workflow"
+              className="rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              How it works
+            </Link>
+            <Link
+              href="/pricing"
+              className="rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              Pricing
+            </Link>
+          </div>
           <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/dashboard">Dashboard</Link>
+            <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+              <Link href="/auth">Sign in</Link>
             </Button>
             <Button asChild size="sm">
               <Link href="/dashboard">
-                Get Started <ArrowRight className="ml-2 h-4 w-4" />
+                Open app <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </Button>
           </div>
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section className="mx-auto max-w-6xl px-4 py-20 lg:py-32">
-        <div className="text-center">
-          <p className="mb-4 inline-block rounded-full bg-secondary px-4 py-1 text-xs font-semibold uppercase tracking-widest text-secondary-foreground">
-            ✨ For college students
-          </p>
-          <h1 className="mb-6 text-5xl font-bold tracking-[-0.02em] text-balance md:text-6xl lg:text-7xl">
-            Your semester,<br/>reduced to the next right move
+      {/* Hero */}
+      <section className="relative">
+        <div className="absolute inset-0 grid-bg" aria-hidden />
+        <div className="relative mx-auto max-w-6xl px-6 pt-20 pb-24 text-center lg:pt-28">
+          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur-sm">
+            <Sparkles className="h-3 w-3" />
+            <span>Built for college students. No setup, no spreadsheets.</span>
+          </div>
+          <h1 className="mx-auto max-w-4xl text-[44px] font-semibold leading-[1.02] tracking-[-0.03em] text-balance md:text-[68px] lg:text-[78px]">
+            Your semester,{" "}
+            <span className="font-serif italic font-normal">organized</span>
+            <br />
+            before <span className="font-serif italic font-normal">week one</span>.
           </h1>
-          <p className="mx-auto mb-8 max-w-2xl text-lg text-muted-foreground md:text-xl">
-            Upload syllabi. Track deadlines. Simulate grades. See your path back to the GPA that matters — all in one place.
+          <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-muted-foreground md:text-xl">
+            Upload syllabi. Watch deadlines, grading weights, and projected GPA fall into
+            place — without spreadsheets, sticky notes, or guessing what&apos;s next.
           </p>
-          <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button asChild size="lg">
               <Link href="/dashboard">
-                Start Organizing Now <ArrowRight className="ml-2 h-4 w-4" />
+                Open the app <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
             <Button asChild variant="outline" size="lg">
-              <Link href="#features">Learn More</Link>
+              <Link href="#features">See how it works</Link>
             </Button>
           </div>
+          <p className="mt-5 text-xs text-muted-foreground">
+            <span className="font-mono uppercase tracking-[0.18em]">Free demo</span> — no account, no
+            credit card.
+          </p>
         </div>
-      </section>
 
-      {/* Demo Card */}
-      <section className="mx-auto max-w-6xl px-4 pb-20">
-        <Card className="bg-card/50 backdrop-blur border-primary/20">
-          <CardContent className="p-8 md:p-12">
-            <div className="grid gap-8 md:grid-cols-2">
-              <div>
-                <p className="mb-2 text-sm font-semibold text-muted-foreground uppercase tracking-widest">
-                  Summer 2026
-                </p>
-                <h3 className="mb-6 text-3xl font-bold">3 Courses, 12 Credits</h3>
-                
-                <div className="space-y-3">
+        {/* Hero preview card */}
+        <div className="relative mx-auto -mt-2 max-w-6xl px-6 pb-24">
+          <Card className="overflow-hidden border-border/70 shadow-[0_30px_60px_-24px_rgba(22,21,18,0.18)]">
+            <div className="grid gap-0 md:grid-cols-[1.15fr_0.85fr]">
+              <div className="border-b border-border/70 p-7 md:border-b-0 md:border-r">
+                <div className="mb-5 flex items-center justify-between">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                      Summer 2026
+                    </p>
+                    <h3 className="mt-1 text-2xl font-semibold tracking-tight">
+                      3 courses · 10 credits
+                    </h3>
+                  </div>
+                  <span className="rounded-full border border-foreground/15 bg-background px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                    Fig 00
+                  </span>
+                </div>
+
+                <div className="space-y-2.5">
                   {[
-                    { name: "CHEM 201", grade: "A-", weight: 85 },
-                    { name: "PSYCH 101", grade: "B+", weight: 72 },
-                    { name: "ENGLISH 301", grade: "A", weight: 91 }
+                    { code: "CHEM 201", name: "Organic Chemistry I", grade: "A−", pct: 88, color: "#d97757" },
+                    { code: "PSYCH 101", name: "Intro to Psychology", grade: "B+", pct: 72, color: "#5b9c7a" },
+                    { code: "ENGL 301", name: "American Literature", grade: "A", pct: 93, color: "#7b6cae" }
                   ].map((course) => (
-                    <div key={course.name} className="flex items-center justify-between rounded-lg border bg-background px-4 py-3">
-                      <span className="font-medium">{course.name}</span>
+                    <div
+                      key={course.code}
+                      className="flex items-center justify-between rounded-2xl border border-border/70 bg-background/60 px-4 py-3"
+                    >
                       <div className="flex items-center gap-3">
-                        <div className="h-8 w-32 rounded-full bg-gradient-to-r from-green-500/20 to-blue-500/20">
+                        <span
+                          className="h-2.5 w-2.5 rounded-full"
+                          style={{ backgroundColor: course.color }}
+                        />
+                        <div>
+                          <p className="font-mono text-xs uppercase text-muted-foreground">
+                            {course.code}
+                          </p>
+                          <p className="text-sm font-medium">{course.name}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="h-1.5 w-28 overflow-hidden rounded-full bg-muted">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-green-500 to-blue-500"
-                            style={{ width: `${course.weight}%` }}
+                            className="h-full rounded-full bg-foreground/80"
+                            style={{ width: `${course.pct}%` }}
                           />
                         </div>
-                        <span className="text-sm font-semibold">{course.grade}</span>
+                        <span className="w-7 text-right font-mono text-sm font-semibold">
+                          {course.grade}
+                        </span>
                       </div>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div>
-                <p className="mb-2 text-sm font-semibold text-muted-foreground uppercase tracking-widest">
-                  Upcoming Deadlines
-                </p>
-                <div className="space-y-3">
+              <div className="p-7">
+                <div className="mb-5 flex items-center justify-between">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                      Upcoming
+                    </p>
+                    <h3 className="mt-1 text-xl font-semibold tracking-tight">
+                      Next deadlines
+                    </h3>
+                  </div>
+                </div>
+                <div className="space-y-2">
                   {[
-                    { title: "Midterm Exam", due: "in 3 days", urgent: true },
-                    { title: "Lab Report", due: "in 5 days", urgent: false },
-                    { title: "Final Project", due: "in 12 days", urgent: false }
+                    { title: "Problem Set 3", code: "CHEM 201", due: "in 2 days", urgent: true, done: false },
+                    { title: "Reading Quiz 4", code: "PSYCH 101", due: "in 3 days", urgent: true, done: false },
+                    { title: "Essay — Whitman", code: "ENGL 301", due: "in 7 days", urgent: false, done: false },
+                    { title: "Problem Set 2", code: "CHEM 201", due: "submitted", urgent: false, done: true }
                   ].map((item) => (
-                    <div key={item.title} className="flex items-center gap-3 rounded-lg border bg-background px-4 py-3">
-                      <CheckCircle className={`h-5 w-5 ${item.urgent ? "text-red-500" : "text-muted-foreground"}`} />
-                      <div className="flex-1">
-                        <p className="text-sm font-medium">{item.title}</p>
-                        <p className="text-xs text-muted-foreground">{item.due}</p>
+                    <div
+                      key={item.title}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-background/60 px-3 py-2.5"
+                    >
+                      <div className="flex items-center gap-3">
+                        {item.done ? (
+                          <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                        ) : (
+                          <Circle className="h-5 w-5 text-muted-foreground" />
+                        )}
+                        <div>
+                          <p className="text-sm font-medium">{item.title}</p>
+                          <p className="font-mono text-[11px] uppercase text-muted-foreground">
+                            {item.code}
+                          </p>
+                        </div>
                       </div>
-                      {item.urgent && <span className="rounded-full bg-red-500/20 px-2 py-1 text-xs font-medium text-red-600">Soon</span>}
+                      <span
+                        className={`font-mono text-xs font-medium ${
+                          item.urgent
+                            ? "text-destructive"
+                            : item.done
+                            ? "text-emerald-600"
+                            : "text-muted-foreground"
+                        }`}
+                      >
+                        {item.due}
+                      </span>
                     </div>
                   ))}
                 </div>
               </div>
             </div>
+          </Card>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section id="features" className="mx-auto max-w-6xl px-6 py-24">
+        <div className="mb-16 max-w-3xl">
+          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+            Built for the semester
+          </p>
+          <h2 className="text-4xl font-semibold tracking-[-0.02em] text-balance md:text-[52px] md:leading-[1.05]">
+            Everything you need.{" "}
+            <span className="font-serif italic font-normal">Nothing you don&apos;t.</span>
+          </h2>
+        </div>
+
+        <div className="space-y-20">
+          {features.map((feature) => (
+            <div
+              key={feature.eyebrow}
+              className="grid items-center gap-10 md:grid-cols-[1fr_0.9fr]"
+            >
+              <div>
+                <p className="mb-4 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                  <span className="h-1 w-1 rounded-full bg-foreground/40" />
+                  {feature.eyebrow}
+                </p>
+                <h3 className="text-3xl font-semibold tracking-[-0.02em] md:text-[40px] md:leading-[1.08]">
+                  {feature.title}
+                </h3>
+                <p className="mt-4 max-w-lg text-base text-muted-foreground md:text-lg">
+                  {feature.description}
+                </p>
+                <Link
+                  href="/dashboard"
+                  className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline"
+                >
+                  Try it now <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+
+              <Card className="relative overflow-hidden">
+                <div className="absolute right-4 top-4">
+                  <span className="rounded-full border border-foreground/15 bg-background px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                    {feature.fig}
+                  </span>
+                </div>
+                <CardContent className="flex h-72 items-center justify-center p-8">
+                  <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-foreground text-background animate-float-slow">
+                    <feature.icon className="h-9 w-9" strokeWidth={1.4} />
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Workflow */}
+      <section id="workflow" className="mx-auto max-w-6xl px-6 py-24">
+        <div className="mb-14 max-w-3xl">
+          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+            Workflow
+          </p>
+          <h2 className="text-4xl font-semibold tracking-[-0.02em] text-balance md:text-[52px] md:leading-[1.05]">
+            From syllabi to clarity{" "}
+            <span className="font-serif italic font-normal">in three steps.</span>
+          </h2>
+        </div>
+
+        <div className="grid gap-px overflow-hidden rounded-3xl border border-border/70 bg-border/70 md:grid-cols-3">
+          {workflow.map((item) => (
+            <div key={item.step} className="bg-card p-8">
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                Step {item.step}
+              </p>
+              <h3 className="mt-3 text-2xl font-semibold tracking-tight">{item.title}</h3>
+              <p className="mt-3 text-sm text-muted-foreground md:text-base">{item.description}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="mx-auto max-w-6xl px-6 py-24">
+        <Card className="relative overflow-hidden border-foreground/20 bg-foreground text-background">
+          <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-background/[0.06] blur-3xl" />
+          <div className="pointer-events-none absolute -left-10 -bottom-20 h-72 w-72 rounded-full bg-background/[0.04] blur-3xl" />
+          <CardContent className="relative px-10 py-16 text-center md:px-16">
+            <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.22em] text-background/60">
+              Ready when you are
+            </p>
+            <h2 className="mx-auto max-w-2xl text-3xl font-semibold tracking-[-0.02em] text-balance md:text-5xl md:leading-[1.05]">
+              Open the dashboard.{" "}
+              <span className="font-serif italic font-normal">Drop a syllabus.</span>
+            </h2>
+            <p className="mx-auto mt-5 max-w-xl text-base text-background/70 md:text-lg">
+              No credit card. No setup. The whole semester in a few clicks.
+            </p>
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="mt-8 border-background/30 bg-background text-foreground hover:bg-background/90"
+            >
+              <Link href="/dashboard">
+                Open the app <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
           </CardContent>
         </Card>
       </section>
 
-      {/* Features Section */}
-      <section id="features" className="mx-auto max-w-6xl px-4 py-20">
-        <div className="mb-16 text-center">
-          <h2 className="mb-4 text-4xl font-bold tracking-tight">Everything you need in one place</h2>
-          <p className="text-lg text-muted-foreground">Focused tools for the semester ahead.</p>
-        </div>
-
-        <div className="grid gap-6 md:grid-cols-3">
-          {features.map((feature) => (
-            <Card key={feature.title} className="border-primary/10 bg-card/50 hover:border-primary/30 transition-colors">
-              <CardHeader>
-                <div className="mb-4 inline-flex rounded-lg bg-primary/10 p-3">
-                  <feature.icon className="h-6 w-6 text-primary" />
-                </div>
-                <h3 className="text-xl font-semibold">{feature.title}</h3>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground">{feature.description}</p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </section>
-
-      {/* Workflow Section */}
-      <section className="mx-auto max-w-6xl px-4 py-20">
-        <div className="mb-16 text-center">
-          <h2 className="mb-4 text-4xl font-bold tracking-tight">From syllabi to clarity in three steps</h2>
-          <p className="text-lg text-muted-foreground">Simple workflow, powerful results.</p>
-        </div>
-
-        <div className="grid gap-8 md:grid-cols-3">
-          {workflow.map((item, index) => (
-            <div key={item.step}>
-              <div className="flex items-start gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-lg font-bold text-primary-foreground">
-                  {item.step}
-                </div>
-                <div className="flex-1">
-                  <h3 className="mb-2 text-xl font-semibold">{item.title}</h3>
-                  <p className="text-muted-foreground">{item.description}</p>
-                </div>
-              </div>
-              {index < workflow.length - 1 && (
-                <div className="my-8 ml-6 h-12 border-l-2 border-primary/30" />
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="mx-auto max-w-6xl px-4 py-20">
-        <div className="rounded-2xl bg-gradient-to-br from-primary/20 via-primary/10 to-background p-12 text-center md:p-16">
-          <Zap className="mx-auto mb-4 h-12 w-12 text-primary" />
-          <h2 className="mb-4 text-4xl font-bold">Ready to organize your semester?</h2>
-          <p className="mx-auto mb-8 max-w-2xl text-lg text-muted-foreground">
-            No credit card needed. Start tracking deadlines and grades right now.
-          </p>
-          <Button asChild size="lg">
-            <Link href="/dashboard">
-              Open Dashboard <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
-          </Button>
-        </div>
-      </section>
-
       {/* Footer */}
-      <footer className="border-t bg-background/50">
-        <div className="mx-auto max-w-6xl px-4 py-12">
-          <div className="flex flex-col items-center justify-between gap-8 md:flex-row">
+      <footer className="border-t border-border/70 bg-background/50">
+        <div className="mx-auto max-w-6xl px-6 py-12">
+          <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
             <div>
-              <p className="font-bold">PantherPartner</p>
-              <p className="text-sm text-muted-foreground">SyllabusOS for college students</p>
+              <div className="flex items-center gap-2.5 font-semibold">
+                <span className="flex h-7 w-7 items-center justify-center rounded-md bg-foreground text-background">
+                  <BookOpen className="h-4 w-4" />
+                </span>
+                PantherPartner
+              </div>
+              <p className="mt-2 text-sm text-muted-foreground">The semester, organized.</p>
             </div>
-            <div className="flex gap-6 text-sm text-muted-foreground">
-              <Link href="#" className="hover:text-foreground transition-colors">About</Link>
-              <Link href="#" className="hover:text-foreground transition-colors">Docs</Link>
-              <Link href="#" className="hover:text-foreground transition-colors">GitHub</Link>
+            <div className="flex flex-wrap gap-6 text-sm text-muted-foreground">
+              <Link href="/dashboard" className="transition-colors hover:text-foreground">
+                Dashboard
+              </Link>
+              <Link href="/pricing" className="transition-colors hover:text-foreground">
+                Pricing
+              </Link>
+              <Link href="#features" className="transition-colors hover:text-foreground">
+                Features
+              </Link>
             </div>
           </div>
+          <p className="mt-10 font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+            © {new Date().getFullYear()} PantherPartner — Demo build
+          </p>
         </div>
       </footer>
     </main>

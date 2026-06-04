@@ -1,48 +1,66 @@
 "use client";
 
-import { useOptimistic, useTransition } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2, Circle } from "lucide-react";
 
-import { updateAssignmentStatus } from "@/app/actions/assignments";
-import { Button } from "@/components/ui/button";
-import type { AssignmentStatus } from "@/lib/types";
+import {
+  DEMO_COURSES,
+  updateUploadedAssignment,
+  type DemoAssignmentStatus
+} from "@/lib/demo-store";
+import { cn } from "@/lib/utils";
 
 export function AssignmentStatusToggle({
   assignmentId,
+  courseId,
   status
 }: {
   assignmentId: string;
-  status: AssignmentStatus;
+  courseId: string;
+  status: DemoAssignmentStatus;
 }) {
-  const [isPending, startTransition] = useTransition();
-  const [optimisticStatus, setOptimisticStatus] = useOptimistic(status);
-  const completed = optimisticStatus === "submitted" || optimisticStatus === "graded";
+  const [current, setCurrent] = useState<DemoAssignmentStatus>(status);
 
-  function toggleStatus() {
-    const nextStatus: AssignmentStatus = completed ? "pending" : "submitted";
-    setOptimisticStatus(nextStatus);
-    startTransition(() => {
-      void updateAssignmentStatus({
-        assignment_id: assignmentId,
-        status: nextStatus
-      });
-    });
+  useEffect(() => {
+    setCurrent(status);
+  }, [status]);
+
+  const completed = current === "submitted" || current === "graded";
+
+  function toggleStatus(event: React.MouseEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    const next: DemoAssignmentStatus = completed ? "pending" : "submitted";
+    setCurrent(next);
+
+    const seeded = DEMO_COURSES.find((c) => c.id === courseId);
+    if (seeded) {
+      seeded.assignments = seeded.assignments.map((a) =>
+        a.id === assignmentId ? { ...a, status: next } : a
+      );
+    }
+    updateUploadedAssignment(courseId, assignmentId, { status: next });
+
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("pantherpartner:courses-updated"));
+    }
   }
 
   return (
-    <Button
+    <button
       type="button"
-      variant="ghost"
-      size="icon"
-      disabled={isPending}
       onClick={toggleStatus}
       aria-label={completed ? "Mark incomplete" : "Mark submitted"}
+      className={cn(
+        "flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors",
+        "hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      )}
     >
       {completed ? (
-        <CheckCircle2 className="h-5 w-5 text-green-700" />
+        <CheckCircle2 className="h-5 w-5 text-emerald-600" />
       ) : (
         <Circle className="h-5 w-5 text-muted-foreground" />
       )}
-    </Button>
+    </button>
   );
 }
