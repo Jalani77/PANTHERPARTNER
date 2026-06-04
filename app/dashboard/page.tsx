@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { MOCK_COURSES, MOCK_TERMS, MOCK_ASSIGNMENTS } from "@/lib/mock-data";
 import type { AssignmentWithCourse, Course, Term } from "@/lib/types";
 
 function findCurrentTerm(terms: Term[]) {
@@ -20,20 +20,11 @@ function findCurrentTerm(terms: Term[]) {
 
 export default async function DashboardPage() {
   const user = await requireUser();
-  const supabase = await createClient();
 
-  const [{ data: termsData }, { data: coursesData }, { data: assignmentsData }] = await Promise.all([
-    supabase.from("terms").select("*").eq("user_id", user.id).order("start_date", { ascending: false }),
-    supabase.from("courses").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
-    supabase
-      .from("assignments")
-      .select("*, courses(id, course_code, course_name)")
-      .eq("user_id", user.id)
-      .in("status", ["pending", "submitted"])
-      .gte("due_date", new Date().toISOString())
-      .order("due_date", { ascending: true })
-      .limit(8)
-  ]);
+  // Use mock data
+  const termsData = MOCK_TERMS;
+  const coursesData = MOCK_COURSES;
+  const assignmentsData = MOCK_ASSIGNMENTS as AssignmentWithCourse[];
 
   const terms = termsData ?? [];
   const courses = coursesData ?? [];
