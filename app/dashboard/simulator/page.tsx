@@ -1,35 +1,43 @@
-import { ProjectionTable, type SimulatorCourse } from "@/components/simulator/projection-table";
+"use client";
+
+import { useEffect, useState } from "react";
+
+import { ProjectionTable } from "@/components/simulator/projection-table";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
-import { requireSubscription } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { DEMO_COURSES, DEMO_PROFILE, getAllCourses, type DemoCourse } from "@/lib/demo-store";
 
-export default async function SimulatorPage() {
-  const profile = await requireSubscription("pro");
-  const supabase = await createClient();
+export default function SimulatorPage() {
+  const [courses, setCourses] = useState<DemoCourse[]>(DEMO_COURSES);
 
-  const [{ data: courses }, { data: categories }, { data: assignments }] = await Promise.all([
-    supabase.from("courses").select("*").eq("user_id", profile.id).order("created_at"),
-    supabase.from("grading_categories").select("*"),
-    supabase.from("assignments").select("*").eq("user_id", profile.id).order("due_date")
-  ]);
+  useEffect(() => {
+    setCourses(getAllCourses());
 
-  const simulatorCourses: SimulatorCourse[] = (courses ?? []).map((course) => ({
-    ...course,
-    categories: (categories ?? []).filter((category) => category.course_id === course.id),
-    assignments: (assignments ?? []).filter((assignment) => assignment.course_id === course.id)
-  }));
+    function handleUpdate() {
+      setCourses(getAllCourses());
+    }
+
+    window.addEventListener("pantherpartner:courses-updated", handleUpdate);
+    return () => {
+      window.removeEventListener("pantherpartner:courses-updated", handleUpdate);
+    };
+  }, []);
 
   return (
     <>
       <PageHeader
         eyebrow="GPA simulator"
-        title="Model the recovery path before grades post."
-        description="Update what-if assignment scores and see how current courses combine with your historical GPA baseline."
+        title={
+          <>
+            Model the recovery path,{" "}
+            <span className="italic font-serif">before grades post.</span>
+          </>
+        }
+        description="Edit what-if assignment scores and watch your projected cumulative GPA shift in real time."
       />
 
-      {simulatorCourses.length === 0 ? (
+      {courses.length === 0 ? (
         <EmptyState
           title="No courses to simulate"
           description="Create a course from a syllabus before modeling GPA impact."
@@ -40,7 +48,7 @@ export default async function SimulatorPage() {
           }
         />
       ) : (
-        <ProjectionTable profile={profile} courses={simulatorCourses} />
+        <ProjectionTable profile={DEMO_PROFILE} courses={courses} />
       )}
     </>
   );

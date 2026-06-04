@@ -1,9 +1,8 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { saveParsedSyllabus } from "@/app/actions/courses";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,9 +14,23 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from "@/components/ui/select";
 import type { ParsedSyllabusObject } from "@/lib/ai/syllabus-schema";
-import type { Term } from "@/lib/types";
+import {
+  newId,
+  saveUploadedCourse,
+  type DemoAssignment,
+  type DemoCourse,
+  type DemoTerm
+} from "@/lib/demo-store";
+
+const COURSE_COLORS = ["#d97757", "#5b9c7a", "#7b6cae", "#5b86b8", "#c9a04a", "#a25f88"];
 
 function today() {
   return new Date().toISOString().slice(0, 10);
@@ -36,16 +49,17 @@ export function SyllabusConfirmationDialog({
   onOpenChange
 }: {
   syllabus: ParsedSyllabusObject | null;
-  terms: Term[];
+  terms: DemoTerm[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+  const [isSaving, setIsSaving] = useState(false);
   const [selectedTermId, setSelectedTermId] = useState(terms[0]?.id ?? "new");
   const [termName, setTermName] = useState("Imported Term");
   const [startDate, setStartDate] = useState(today());
   const [endDate, setEndDate] = useState(fourMonthsFromToday());
+
   const weightTotal = useMemo(
     () =>
       syllabus?.grading_categories.reduce(
@@ -60,25 +74,60 @@ export function SyllabusConfirmationDialog({
   }
 
   function save() {
-    if (!syllabus) {
-      return;
+    if (!syllabus) return;
+    setIsSaving(true);
+
+    const courseId = newId("course");
+    const termId = selectedTermId === "new" ? newId("term") : selectedTermId;
+
+    const categoryIdByName = new Map<string, string>();
+    const categories = syllabus.grading_categories.map((category) => {
+      const id = newId("cat");
+      categoryIdByName.set(category.category_name.toLowerCase(), id);
+      return {
+        id,
+        category_name: category.category_name,
+        weight_percentage: category.weight_percentage
+      };
+    });
+
+    const fallbackCategoryId = categories[0]?.id ?? newId("cat");
+
+    const assignments: DemoAssignment[] = syllabus.assignments.map((assignment) => {
+      const categoryId =
+        categoryIdByName.get(assignment.category_name.toLowerCase()) ?? fallbackCategoryId;
+      return {
+        id: newId("a"),
+        title: assignment.title,
+        due_date: assignment.due_date,
+        category_id: categoryId,
+        category_name: assignment.category_name,
+        points_possible: assignment.points_possible,
+        points_earned: null,
+        status: "pending"
+      };
+    });
+
+    const course: DemoCourse = {
+      id: courseId,
+      term_id: termId,
+      course_code: syllabus.course_code,
+      course_name: syllabus.course_name,
+      credit_hours: syllabus.credit_hours,
+      color: COURSE_COLORS[Math.floor(Math.random() * COURSE_COLORS.length)],
+      grading_categories: categories,
+      assignments
+    };
+
+    saveUploadedCourse(course);
+
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("pantherpartner:courses-updated"));
     }
 
-    const confirmedSyllabus = syllabus;
-
-    startTransition(async () => {
-      const result = await saveParsedSyllabus({
-        syllabus: confirmedSyllabus,
-        term_id: selectedTermId === "new" ? undefined : selectedTermId,
-        term_name: selectedTermId === "new" ? termName : undefined,
-        start_date: selectedTermId === "new" ? startDate : undefined,
-        end_date: selectedTermId === "new" ? endDate : undefined
-      });
-
-      onOpenChange(false);
-      router.push(`/dashboard/course/${result.courseId}`);
-      router.refresh();
-    });
+    onOpenChange(false);
+    setIsSaving(false);
+    router.push(`/dashboard/course/${courseId}`);
   }
 
   return (
@@ -87,15 +136,21 @@ export function SyllabusConfirmationDialog({
         <DialogHeader>
           <DialogTitle>Confirm extracted syllabus</DialogTitle>
           <DialogDescription>
-            Review the structure before saving it to your dashboard.
+            Review the structure before saving it to your dashboard. You can edit details after saving.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-5">
-          <div className="rounded-xl border bg-background p-4">
-            <p className="text-sm text-muted-foreground">Course</p>
-            <h3 className="mt-1 text-lg font-semibold">
-              {syllabus.course_code} · {syllabus.course_name}
+          <div className="rounded-2xl border bg-background p-5">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+              Course
+            </p>
+            <h3 className="mt-2 text-xl font-semibold tracking-tight">
+              <span className="font-mono text-sm uppercase tracking-wide text-muted-foreground">
+                {syllabus.course_code}
+              </span>
+              <span className="mx-2 text-muted-foreground">·</span>
+              {syllabus.course_name}
             </h3>
             <p className="mt-1 text-sm text-muted-foreground">{syllabus.credit_hours} credits</p>
           </div>
@@ -151,24 +206,24 @@ export function SyllabusConfirmationDialog({
           <div>
             <div className="mb-2 flex items-center justify-between">
               <h4 className="text-sm font-semibold">Grading weights</h4>
-              <span className="text-xs text-muted-foreground">{weightTotal}% total</span>
+              <span className="font-mono text-xs text-muted-foreground">{weightTotal}% total</span>
             </div>
-            <div className="divide-y rounded-xl border">
+            <div className="divide-y rounded-2xl border">
               {syllabus.grading_categories.map((category) => (
                 <div
                   key={category.category_name}
-                  className="flex items-center justify-between px-3 py-2 text-sm"
+                  className="flex items-center justify-between px-4 py-2.5 text-sm"
                 >
                   <span>{category.category_name}</span>
-                  <span className="font-medium">{category.weight_percentage}%</span>
+                  <span className="font-mono font-medium">{category.weight_percentage}%</span>
                 </div>
               ))}
             </div>
           </div>
 
           <p className="text-sm text-muted-foreground">
-            {syllabus.assignments.length} assignment{syllabus.assignments.length === 1 ? "" : "s"}{" "}
-            will be created.
+            {syllabus.assignments.length} assignment
+            {syllabus.assignments.length === 1 ? "" : "s"} will be created.
           </p>
         </div>
 
@@ -176,8 +231,8 @@ export function SyllabusConfirmationDialog({
           <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button type="button" onClick={save} disabled={isPending}>
-            {isPending ? "Saving..." : "Save course"}
+          <Button type="button" onClick={save} disabled={isSaving}>
+            {isSaving ? "Saving..." : "Save course"}
           </Button>
         </DialogFooter>
       </DialogContent>

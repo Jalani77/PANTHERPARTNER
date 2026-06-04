@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState } from "react";
 
-import { updateAssignmentGrade } from "@/app/actions/assignments";
 import { CourseGradeProgress } from "@/components/course/course-grade-progress";
 import { Input } from "@/components/ui/input";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -13,21 +13,27 @@ import {
   TableHeader,
   TableRow
 } from "@/components/ui/table";
-import type { Assignment, GradingCategory } from "@/lib/types";
+import {
+  DEMO_COURSES,
+  updateUploadedAssignment,
+  type DemoAssignment,
+  type DemoGradingCategory
+} from "@/lib/demo-store";
 import { formatDate } from "@/lib/utils";
 
-type EditableAssignment = Assignment & {
+type EditableAssignment = DemoAssignment & {
   draft_points_earned: string;
 };
 
 export function AssignmentGradeTable({
+  courseId,
   categories,
   assignments
 }: {
-  categories: GradingCategory[];
-  assignments: Assignment[];
+  courseId: string;
+  categories: DemoGradingCategory[];
+  assignments: DemoAssignment[];
 }) {
-  const [isPending, startTransition] = useTransition();
   const [rows, setRows] = useState<EditableAssignment[]>(
     assignments.map((assignment) => ({
       ...assignment,
@@ -58,54 +64,84 @@ export function AssignmentGradeTable({
       return;
     }
 
-    startTransition(() => {
-      void updateAssignmentGrade({
-        assignment_id: row.id,
-        course_id: row.course_id,
-        points_earned: pointsEarned
-      });
-    });
+    const patch = {
+      points_earned: pointsEarned,
+      status: pointsEarned === null ? ("pending" as const) : ("graded" as const)
+    };
+
+    const seeded = DEMO_COURSES.find((c) => c.id === courseId);
+    if (seeded) {
+      seeded.assignments = seeded.assignments.map((a) =>
+        a.id === row.id ? { ...a, ...patch } : a
+      );
+    }
+    updateUploadedAssignment(courseId, row.id, patch);
+
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("pantherpartner:courses-updated"));
+    }
   }
 
   return (
     <div className="space-y-6">
       <CourseGradeProgress categories={categories} assignments={calculatedAssignments} />
-      <div className="rounded-2xl border bg-card">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Assignment</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Due</TableHead>
-              <TableHead className="text-right">Possible</TableHead>
-              <TableHead className="w-36 text-right">Earned</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((assignment) => (
-              <TableRow key={assignment.id}>
-                <TableCell className="font-medium">{assignment.title}</TableCell>
-                <TableCell className="text-muted-foreground">
-                  {categoryById.get(assignment.category_id) ?? "Uncategorized"}
-                </TableCell>
-                <TableCell className="text-muted-foreground">{formatDate(assignment.due_date)}</TableCell>
-                <TableCell className="text-right">{assignment.points_possible}</TableCell>
-                <TableCell>
-                  <Input
-                    className="text-right"
-                    inputMode="decimal"
-                    disabled={isPending}
-                    value={assignment.draft_points_earned}
-                    placeholder="-"
-                    onChange={(event) => updateDraft(assignment.id, event.target.value)}
-                    onBlur={() => persistGrade(assignment)}
-                  />
-                </TableCell>
+      <Card className="overflow-hidden">
+        <CardContent className="p-0">
+          <div className="border-b bg-muted/30 px-6 py-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+              Assignments
+            </p>
+            <h3 className="mt-1 text-lg font-semibold tracking-tight">
+              {rows.length} item{rows.length === 1 ? "" : "s"}
+            </h3>
+          </div>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Assignment</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead>Due</TableHead>
+                <TableHead className="text-right">Possible</TableHead>
+                <TableHead className="w-36 text-right">Earned</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+            </TableHeader>
+            <TableBody>
+              {rows.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="py-10 text-center text-sm text-muted-foreground">
+                    No assignments yet.
+                  </TableCell>
+                </TableRow>
+              ) : (
+                rows.map((assignment) => (
+                  <TableRow key={assignment.id}>
+                    <TableCell className="font-medium">{assignment.title}</TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {categoryById.get(assignment.category_id) ?? assignment.category_name ?? "—"}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs text-muted-foreground">
+                      {formatDate(assignment.due_date)}
+                    </TableCell>
+                    <TableCell className="text-right font-mono text-sm">
+                      {assignment.points_possible}
+                    </TableCell>
+                    <TableCell>
+                      <Input
+                        className="text-right font-mono"
+                        inputMode="decimal"
+                        value={assignment.draft_points_earned}
+                        placeholder="—"
+                        onChange={(event) => updateDraft(assignment.id, event.target.value)}
+                        onBlur={() => persistGrade(assignment)}
+                      />
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </div>
   );
 }

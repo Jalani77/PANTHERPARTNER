@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 
 import "@/app/globals.css";
 
@@ -13,15 +13,27 @@ const geistMono = Geist_Mono({
   subsets: ["latin"]
 });
 
+const instrumentSerif = Instrument_Serif({
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+  subsets: ["latin"]
+});
+
 export const metadata: Metadata = {
-  title: "Pantherparnter | SyllabusOS",
-  description: "A clean command center for syllabi, assignments, grades, and GPA recovery."
+  title: "PantherPartner — The semester, organized.",
+  description:
+    "Upload syllabi. Track every deadline. Simulate your GPA. PantherPartner is the calm command center for the college semester."
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>{children}</body>
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} antialiased`}
+      >
+        {children}
+      </body>
     </html>
   );
 }
