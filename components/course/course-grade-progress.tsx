@@ -1,0 +1,48 @@
+import { Card, CardContent } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import type { Assignment, GradingCategory } from "@/lib/types";
+import { calculateGradeRange } from "@/lib/gpa-calc";
+
+export function CourseGradeProgress({
+  categories,
+  assignments
+}: {
+  categories: GradingCategory[];
+  assignments: Assignment[];
+}) {
+  const range = calculateGradeRange(
+    categories.map((category) => ({
+      id: category.id,
+      category_name: category.category_name,
+      weight_percentage: Number(category.weight_percentage)
+    })),
+    assignments.map((assignment) => ({
+      id: assignment.id,
+      category_id: assignment.category_id,
+      points_possible: Number(assignment.points_possible),
+      points_earned:
+        assignment.points_earned === null ? null : Number(assignment.points_earned)
+    }))
+  );
+
+  return (
+    <Card>
+      <CardContent className="grid gap-6 p-6 md:grid-cols-2">
+        <div>
+          <p className="text-sm text-muted-foreground">Current guaranteed grade</p>
+          <p className="mt-2 text-4xl font-semibold tracking-tight">
+            {range.currentGuaranteedPercentage}%
+          </p>
+          <Progress className="mt-4" value={range.currentGuaranteedPercentage} />
+        </div>
+        <div>
+          <p className="text-sm text-muted-foreground">Maximum possible grade</p>
+          <p className="mt-2 text-4xl font-semibold tracking-tight">
+            {range.maximumPossiblePercentage}%
+          </p>
+          <Progress className="mt-4" value={range.maximumPossiblePercentage} />
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
